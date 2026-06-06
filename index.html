@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Cryptarithmetic · Dihad</title>
+    <link rel="icon" type="image/png" href="https://dihad.github.io/Repeating-Decimal-Operations/web%20icon.jpeg" />
+    <style>
+        :root {
+            --bg: #0a0a14;
+            --surface: #12122a;
+            --surface2: #1a1a36;
+            --text: #e6e6f0;
+            --text-secondary: #9d9db8;
+            --orange: #ff6b3d;
+            --orange-soft: #ff8c5a;
+            --orange-glow: rgba(255, 107, 61, 0.25);
+            --green: #4caf84;
+            --border: #272745;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-mono: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 30% 10%, #1e1e40 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, #ff6b3d06 0%, transparent 55%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-sans);
+            color: var(--text);
+            padding: 1rem;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .header .icon {
+            font-size: 2.4rem;
+            margin-bottom: 0.2rem;
+            filter: drop-shadow(0 0 18px var(--orange-glow));
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 30%, #c4c4d8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.02em;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.8rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                0 1px 2px rgba(255, 255, 255, 0.04) inset;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 65%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--orange-glow), transparent);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .length-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--surface2);
+            border-radius: 2rem;
+            padding: 0.25rem;
+            border: 1px solid var(--border);
+        }
+        .length-selector label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            padding-left: 0.8rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .length-option {
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all var(--transition);
+            font-family: var(--font-sans);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .length-option:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .length-option.active {
+            background: var(--orange);
+            color: #fff;
+            box-shadow: 0 0 16px var(--orange-glow);
+        }
+
+        .btn {
+            padding: 0.7rem 1.4rem;
+            border-radius: 2rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            transition: all var(--transition);
+            font-family: var(--font-sans);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-generate {
+            background: var(--orange);
+            color: #fff;
+            box-shadow: 0 6px 20px var(--orange-glow);
+            border: 1px solid rgba(255, 107, 61, 0.3);
+        }
+        .btn-generate:hover {
+            background: var(--orange-soft);
+            box-shadow: 0 8px 24px rgba(255, 107, 61, 0.45);
+            transform: translateY(-1px);
+        }
+        .btn-generate:active {
+            transform: scale(0.96);
+            transition: 0.1s;
+        }
+        .btn-solution {
+            background: transparent;
+            color: var(--text);
+            border: 1.5px solid var(--border);
+        }
+        .btn-solution:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .btn-solution.active {
+            border-color: var(--orange);
+            color: var(--orange);
+            background: rgba(255, 107, 61, 0.08);
+            box-shadow: 0 0 18px rgba(255, 107, 61, 0.2);
+        }
+        .dot-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.5;
+            transition: all var(--transition);
+        }
+        .btn-solution.active .dot-indicator {
+            opacity: 1;
+            background: var(--orange);
+            box-shadow: 0 0 10px var(--orange);
+            animation: pulse-dot 1.5s infinite;
+        }
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                box-shadow: 0 0 8px var(--orange);
+            }
+            50% {
+                box-shadow: 0 0 22px var(--orange), 0 0 34px var(--orange);
+            }
+        }
+
+        .operator-toggle {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 0.3rem 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+        .operator-option {
+            width: 2.4rem;
+            height: 2.2rem;
+            border-radius: 2rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all var(--transition);
+            font-family: var(--font-sans);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .operator-option:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .operator-option.active {
+            background: var(--orange);
+            color: #fff;
+            box-shadow: 0 0 16px var(--orange-glow);
+        }
+
+        .rule-notice {
+            background: rgba(255, 107, 61, 0.07);
+            border-left: 4px solid var(--orange);
+            border-radius: 0.5rem;
+            padding: 0.7rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #e0d7ff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: 0.02em;
+            line-height: 1.4;
+            backdrop-filter: blur(4px);
+        }
+        .rule-notice span {
+            font-size: 1.1rem;
+        }
+
+        .puzzle-area {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 1.2rem 1rem; /* reduced padding */
+            text-align: center;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .puzzle-display {
+            font-family: var(--font-mono);
+            font-size: clamp(2.3rem, 4.5vw, 1.8rem);
+            line-height: 0.5; /* tighter line spacing */
+            letter-spacing: 0;
+            white-space: pre;
+            display: inline-block;
+            text-align: right;
+            color: #e0e0f0;
+            transition: all var(--transition);
+        }
+        .puzzle-display .letter {
+            color: var(--orange);
+            font-weight: 700;
+        }
+        .puzzle-display .digit-known {
+            color: #cfcfe8;
+        }
+        .puzzle-display .highlight-solved {
+            color: var(--green);
+            font-weight: 700;
+            animation: revealDigit 0.4s ease-out;
+        }
+        @keyframes revealDigit {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.15);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .dash-line {
+            color: #4a4a6a;
+            letter-spacing: 0;
+            line-height: 1; /* even tighter for the dash */
+        }
+        .operator-sign {
+            color: #ff6b3d;
+            font-weight: 700;
+        }
+
+        .solution-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.4s ease,
+                margin 0.4s ease;
+            opacity: 0;
+            margin-top: 0;
+        }
+        .solution-panel.visible {
+            max-height: 400px;
+            opacity: 1;
+            margin-top: 0.5rem;
+        }
+        .solution-inner {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 1.2rem 1rem;
+            border: 1px solid var(--border);
+        }
+        .mapping-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: center;
+            align-items: center;
+        }
+        .mapping-tag {
+            background: #1f1f3a;
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 0.45rem 1.1rem;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            backdrop-filter: blur(4px);
+        }
+        .mapping-tag .map-letter {
+            color: var(--orange);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .mapping-tag .map-equals {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        .mapping-tag .map-digit {
+            color: var(--green);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .dihad-footer {
+            text-align: center;
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+            color: #5a5a80;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+        .dihad-footer strong {
+            color: var(--orange);
+            font-weight: 700;
+        }
+
+        @media (max-width: 500px) {
+            .card {
+                padding: 1.2rem 0.9rem;
+                gap: 1.2rem;
+            }
+            .controls {
+                gap: 0.5rem;
+            }
+            .btn {
+                padding: 0.6rem 1.1rem;
+                font-size: 0.82rem;
+            }
+            .length-option {
+                width: 2rem;
+                height: 2rem;
+                font-size: 0.8rem;
+            }
+            .operator-option {
+                width: 2rem;
+                height: 2rem;
+            }
+            .rule-notice {
+                font-size: 0.78rem;
+                padding: 0.6rem 0.8rem;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .puzzle-area {
+                padding: 1rem 0.5rem;
+            }
+            .puzzle-display {
+                font-size: 1.1rem;
+                line-height: 1.15;
+            }
+            .mapping-tag {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.82rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="icon">🧩</div>
+            <h1>Cryptarithmetic Generator</h1>
+            <p class="subtitle">Decode the letters, solve the puzzle</p>
+        </div>
+
+        <div class="card">
+            <div class="controls">
+                <div class="length-selector" id="lengthSelector">
+                    <label>Digits</label>
+                </div>
+                <div class="operator-toggle" id="operatorToggle">
+                    <button class="operator-option active" data-op="plus">＋</button>
+                    <button class="operator-option" data-op="minus">−</button>
+                </div>
+                <button class="btn btn-generate" id="btnGenerate">
+                    <span>⚡</span> Generate
+                </button>
+                <button class="btn btn-solution" id="btnSolution">
+                    <span class="dot-indicator"></span> Solution
+                </button>
+            </div>
+
+            <div class="rule-notice">
+                <span>💡</span> Each letter represents a unique digit · Leading digits cannot be zero
+            </div>
+
+            <div class="puzzle-area">
+                <div class="puzzle-display" id="puzzleDisplay"></div>
+            </div>
+
+            <div class="solution-panel" id="solutionPanel">
+                <div class="solution-inner">
+                    <div class="mapping-row" id="mappingRow"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dihad-footer">
+            Made by <strong>Dihad</strong>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const lengthSelector = document.getElementById('lengthSelector');
+            const operatorToggle = document.getElementById('operatorToggle');
+            const btnGenerate = document.getElementById('btnGenerate');
+            const btnSolution = document.getElementById('btnSolution');
+            const puzzleDisplay = document.getElementById('puzzleDisplay');
+            const solutionPanel = document.getElementById('solutionPanel');
+            const mappingRow = document.getElementById('mappingRow');
+
+            let currentLength = 4;
+            let currentOperator = 'plus';
+            let currentPuzzle = null;
+            let solutionVisible = false;
+            let solutionMapping = null;
+
+            function buildLengthSelector() {
+                lengthSelector.innerHTML = '';
+                for (let len = 3; len <= 7; len++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'length-option' + (len === currentLength ? ' active' : '');
+                    btn.textContent = len;
+                    btn.addEventListener('click', () => {
+                        if (currentLength !== len) {
+                            currentLength = len;
+                            updateLengthActive();
+                            hideSolution();
+                            generateNewPuzzle();
+                        }
+                    });
+                    lengthSelector.appendChild(btn);
+                }
+            }
+
+            function updateLengthActive() {
+                const buttons = lengthSelector.querySelectorAll('.length-option');
+                buttons.forEach(b => {
+                    b.classList.toggle('active', parseInt(b.textContent) === currentLength);
+                });
+            }
+
+            function initOperatorToggle() {
+                const buttons = operatorToggle.querySelectorAll('.operator-option');
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const op = btn.dataset.op;
+                        if ((op === 'plus' && currentOperator !== 'plus') || (op === 'minus' && currentOperator !== 'minus')) {
+                            currentOperator = op;
+                            updateOperatorActive();
+                            hideSolution();
+                            generateNewPuzzle();
+                        }
+                    });
+                });
+                updateOperatorActive();
+            }
+
+            function updateOperatorActive() {
+                const buttons = operatorToggle.querySelectorAll('.operator-option');
+                buttons.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.op === currentOperator);
+                });
+            }
+
+            function generateNewPuzzle() {
+                const maxAttempts = 250;
+                for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                    const puzzle = tryGeneratePuzzle(currentLength, currentOperator);
+                    if (puzzle && verifyUniqueSolution(puzzle)) {
+                        currentPuzzle = puzzle;
+                        solutionMapping = { ...puzzle.letterMap };
+                        renderPuzzle(false);
+                        hideSolution();
+                        return;
+                    }
+                }
+                const fallback = createFallbackPuzzle(currentLength, currentOperator);
+                currentPuzzle = fallback;
+                solutionMapping = { ...fallback.letterMap };
+                renderPuzzle(false);
+                hideSolution();
+            }
+
+            function tryGeneratePuzzle(length, operator) {
+                const minVal = Math.pow(10, length - 1);
+                const maxVal = Math.pow(10, length) - 1;
+
+                if (operator === 'plus') {
+                    const forceOverflow = Math.random() < 0.6;
+                    let num1, num2, sum;
+                    if (forceOverflow) {
+                        const targetSumMin = Math.pow(10, length);
+                        const targetSumMax = Math.pow(10, length + 1) - 1;
+                        sum = randomInt(targetSumMin, targetSumMax);
+                        num1 = randomInt(minVal, Math.min(maxVal, sum - minVal));
+                        num2 = sum - num1;
+                        if (num2 < minVal || num2 > maxVal) {
+                            num1 = randomInt(minVal, maxVal);
+                            num2 = randomInt(minVal, maxVal);
+                            sum = num1 + num2;
+                        }
+                    } else {
+                        num1 = randomInt(minVal, maxVal);
+                        num2 = randomInt(minVal, maxVal);
+                        sum = num1 + num2;
+                    }
+                    const num1Str = num1.toString().padStart(length, '0');
+                    const num2Str = num2.toString().padStart(length, '0');
+                    const sumStr = sum.toString();
+                    return buildPuzzleFromNumbers(num1Str, num2Str, sumStr, operator);
+                } else {
+                    let num1, num2, diff;
+                    num1 = randomInt(minVal, maxVal);
+                    num2 = randomInt(minVal, num1);
+                    diff = num1 - num2;
+                    const num1Str = num1.toString().padStart(length, '0');
+                    const num2Str = num2.toString().padStart(length, '0');
+                    const diffStr = diff.toString();
+                    return buildPuzzleFromNumbers(num1Str, num2Str, diffStr, operator);
+                }
+            }
+
+            function buildPuzzleFromNumbers(num1Str, num2Str, resultStr, operator) {
+                const allDigits = num1Str + num2Str + resultStr;
+                const digitPositions = {};
+                for (let i = 0; i < allDigits.length; i++) {
+                    const d = allDigits[i];
+                    if (!digitPositions[d]) digitPositions[d] = [];
+                    digitPositions[d].push(i);
+                }
+
+                const uniqueDigits = Object.keys(digitPositions);
+                const frequentDigits = uniqueDigits.filter(d => digitPositions[d].length >= 2);
+                const singleDigits = uniqueDigits.filter(d => digitPositions[d].length === 1);
+
+                if (frequentDigits.length < 2 && uniqueDigits.length < 4) return null;
+
+                const numLetters = Math.min(
+                    Math.max(3, Math.floor(uniqueDigits.length * 0.5)),
+                    Math.min(6, uniqueDigits.length - 1)
+                );
+                const sortedDigits = [...frequentDigits, ...singleDigits];
+                const digitsToMask = sortedDigits.slice(0, Math.min(numLetters, sortedDigits.length - 1));
+                if (digitsToMask.length < 2) return null;
+
+                const letterPool = 'abcdefghij'.split('');
+                const letterMap = {};
+                const reverseMap = {};
+                digitsToMask.forEach((d, i) => {
+                    const letter = letterPool[i];
+                    letterMap[letter] = parseInt(d);
+                    reverseMap[d] = letter;
+                });
+
+                function buildDisplay(numStr) {
+                    return numStr.split('').map(d => reverseMap[d] || d).join('');
+                }
+
+                const displayNum1 = buildDisplay(num1Str);
+                const displayNum2 = buildDisplay(num2Str);
+                const displayResult = buildDisplay(resultStr);
+                const lettersUsed = [...new Set([...displayNum1, ...displayNum2, ...displayResult].filter(ch => /[a-j]/.test(ch)))];
+
+                if (lettersUsed.length < 2 || lettersUsed.length > 6) return null;
+
+                return {
+                    num1: num1Str,
+                    num2: num2Str,
+                    result: resultStr,
+                    letterMap,
+                    letters: lettersUsed,
+                    displayNum1,
+                    displayNum2,
+                    displayResult,
+                    resultLen: resultStr.length,
+                    length,
+                    operator,
+                };
+            }
+
+            function createFallbackPuzzle(length, operator) {
+                const minVal = Math.pow(10, length - 1);
+                const maxVal = Math.pow(10, length) - 1;
+                let num1Str, num2Str, resultStr;
+
+                if (operator === 'plus') {
+                    const num1 = randomInt(minVal, maxVal);
+                    const num2 = randomInt(minVal, maxVal);
+                    const sum = num1 + num2;
+                    num1Str = num1.toString();
+                    num2Str = num2.toString();
+                    resultStr = sum.toString();
+                } else {
+                    const num1 = randomInt(minVal, maxVal);
+                    const num2 = randomInt(minVal, num1);
+                    const diff = num1 - num2;
+                    num1Str = num1.toString();
+                    num2Str = num2.toString();
+                    resultStr = diff.toString();
+                }
+
+                const allChars = num1Str + num2Str + resultStr;
+                const freq = {};
+                for (const ch of allChars) freq[ch] = (freq[ch] || 0) + 1;
+                const multiDigits = Object.entries(freq).filter(([, c]) => c >= 2).map(([d]) => d);
+                const letterPool = 'abcde'.split('');
+                const letterMap = {};
+                const reverseMap = {};
+                let li = 0;
+                const maskCount = Math.min(3, multiDigits.length || 2);
+                const toMask = multiDigits.slice(0, maskCount);
+                if (toMask.length < 2) {
+                    const singles = Object.entries(freq).filter(([, c]) => c === 1).map(([d]) => d);
+                    while (toMask.length < 3 && singles.length && li < letterPool.length) {
+                        toMask.push(singles.shift());
+                    }
+                }
+                toMask.forEach(d => {
+                    const letter = letterPool[li];
+                    letterMap[letter] = parseInt(d);
+                    reverseMap[d] = letter;
+                    li++;
+                });
+
+                function buildDisplay(s) {
+                    return s.split('').map(d => reverseMap[d] || d).join('');
+                }
+                const displayNum1 = buildDisplay(num1Str);
+                const displayNum2 = buildDisplay(num2Str);
+                const displayResult = buildDisplay(resultStr);
+                const lettersUsed = [...new Set([...displayNum1, ...displayNum2, ...displayResult].filter(ch => /[a-j]/.test(ch)))];
+
+                return {
+                    num1: num1Str,
+                    num2: num2Str,
+                    result: resultStr,
+                    letterMap,
+                    letters: lettersUsed,
+                    displayNum1,
+                    displayNum2,
+                    displayResult,
+                    resultLen: resultStr.length,
+                    length,
+                    operator,
+                };
+            }
+
+            function randomInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function verifyUniqueSolution(puzzle) {
+                const letters = puzzle.letters;
+                if (letters.length > 7) return false;
+                const leadingPositions = new Set();
+                if (/[a-j]/.test(puzzle.displayNum1[0])) leadingPositions.add(puzzle.displayNum1[0]);
+                if (/[a-j]/.test(puzzle.displayNum2[0])) leadingPositions.add(puzzle.displayNum2[0]);
+                if (/[a-j]/.test(puzzle.displayResult[0])) leadingPositions.add(puzzle.displayResult[0]);
+
+                const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+                let solutionCount = 0;
+
+                const permute = (available, assigned) => {
+                    if (assigned.length === letters.length) {
+                        const mapping = {};
+                        letters.forEach((l, i) => mapping[l] = assigned[i]);
+                        for (const l of leadingPositions) {
+                            if (mapping[l] === 0) return;
+                        }
+                        if (checkEquation(puzzle, mapping)) solutionCount++;
+                        return;
+                    }
+                    for (let i = 0; i < available.length; i++) {
+                        const newAvailable = [...available];
+                        newAvailable.splice(i, 1);
+                        permute(newAvailable, [...assigned, available[i]]);
+                        if (solutionCount > 1) return;
+                    }
+                };
+                permute(digits, []);
+                return solutionCount === 1;
+            }
+
+            function checkEquation(puzzle, mapping) {
+                const num1 = puzzle.displayNum1.split('').map(ch => mapping[ch] !== undefined ? mapping[ch] : parseInt(ch)).join('');
+                const num2 = puzzle.displayNum2.split('').map(ch => mapping[ch] !== undefined ? mapping[ch] : parseInt(ch)).join('');
+                const result = puzzle.displayResult.split('').map(ch => mapping[ch] !== undefined ? mapping[ch] : parseInt(ch)).join('');
+
+                if (puzzle.operator === 'plus') {
+                    return parseInt(num1) + parseInt(num2) === parseInt(result);
+                } else {
+                    return parseInt(num1) - parseInt(num2) === parseInt(result);
+                }
+            }
+
+            function renderPuzzle(showSolved) {
+                if (!currentPuzzle) return;
+                const { displayNum1, displayNum2, displayResult, resultLen, operator } = currentPuzzle;
+                const maxWidth = Math.max(displayNum1.length, displayNum2.length, resultLen);
+
+                function renderLine(str) {
+                    const padded = str.padStart(maxWidth, ' ');
+                    let html = '';
+                    for (const ch of padded) {
+                        if (ch === ' ') {
+                            html += ' ';
+                        } else if (/[a-j]/.test(ch)) {
+                            if (showSolved && solutionMapping && solutionMapping[ch] !== undefined) {
+                                html += `<span class="highlight-solved" title="${ch}=${solutionMapping[ch]}">${solutionMapping[ch]}</span>`;
+                            } else {
+                                html += `<span class="letter">${ch}</span>`;
+                            }
+                        } else if (/\d/.test(ch)) {
+                            html += `<span class="digit-known">${ch}</span>`;
+                        } else {
+                            html += ch;
+                        }
+                    }
+                    return html;
+                }
+
+                const signChar = operator === 'plus' ? '＋' : '−';
+                const dashLine = '─'.repeat(maxWidth);
+
+                puzzleDisplay.innerHTML = `
+                    <div>  ${renderLine(displayNum1)}</div>
+                    <div><span class="operator-sign">${signChar}</span> ${renderLine(displayNum2)}</div>
+                    <div class="dash-line">${dashLine}</div>
+                    <div>  ${renderLine(displayResult)}</div>
+                `;
+            }
+
+            function renderSolutionMapping() {
+                if (!solutionMapping || !currentPuzzle) return;
+                const letters = currentPuzzle.letters.sort();
+                mappingRow.innerHTML = letters
+                    .map(l => `<span class="mapping-tag"><span class="map-letter">${l}</span><span class="map-equals">=</span><span class="map-digit">${solutionMapping[l]}</span></span>`)
+                    .join('');
+            }
+
+            function showSolution() {
+                solutionVisible = true;
+                btnSolution.classList.add('active');
+                solutionPanel.classList.add('visible');
+                renderPuzzle(true);
+                renderSolutionMapping();
+            }
+
+            function hideSolution() {
+                solutionVisible = false;
+                btnSolution.classList.remove('active');
+                solutionPanel.classList.remove('visible');
+                renderPuzzle(false);
+            }
+
+            function toggleSolution() {
+                if (solutionVisible) {
+                    hideSolution();
+                } else {
+                    if (!solutionMapping) return;
+                    showSolution();
+                }
+            }
+
+            btnGenerate.addEventListener('click', () => {
+                hideSolution();
+                generateNewPuzzle();
+                puzzleDisplay.style.transform = 'scale(1.02)';
+                setTimeout(() => { puzzleDisplay.style.transform = 'scale(1)'; }, 150);
+            });
+
+            btnSolution.addEventListener('click', toggleSolution);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'g' && e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                    hideSolution();
+                    generateNewPuzzle();
+                }
+                if (e.key === 's' && e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                    toggleSolution();
+                }
+            });
+
+            function init() {
+                buildLengthSelector();
+                initOperatorToggle();
+                generateNewPuzzle();
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
